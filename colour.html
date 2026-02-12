@@ -1,0 +1,653 @@
+!<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Blindness Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .upload-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .upload-area {
+            border: 3px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            padding: 40px 20px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.7;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .simulation-section {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        
+        .control-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn.active {
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            border-color: transparent;
+        }
+        
+        .control-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .image-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .image-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+        
+        .image-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .image-box {
+            width: 100%;
+            height: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .info-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .info-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .info-content {
+            line-height: 1.6;
+        }
+        
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .color-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .color-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .color-label {
+            font-size: 0.85rem;
+        }
+        
+        @media (max-width: 768px) {
+            .image-comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 5px solid #4facfe;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Color Blindness Simulator</h1>
+            <p class="subtitle">Upload an image to see how it appears to people with different types of color vision deficiencies</p>
+        </header>
+        
+        <section class="upload-section">
+            <h2>Upload Your Image</h2>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <p>Click to browse or drag and drop an image</p>
+                <p class="file-types">Supports: JPG, PNG, GIF, WebP</p>
+            </div>
+            <input type="file" id="fileInput" class="file-input" accept="image/*">
+            <button class="btn" id="simulateBtn" disabled>Simulate Color Blindness</button>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing image...</p>
+            </div>
+        </section>
+        
+        <section class="simulation-section" id="simulationSection">
+            <div class="controls">
+                <button class="control-btn active" data-type="normal">Normal Vision</button>
+                <button class="control-btn" data-type="protanopia">Protanopia (Red-Blind)</button>
+                <button class="control-btn" data-type="deuteranopia">Deuteranopia (Green-Blind)</button>
+                <button class="control-btn" data-type="tritanopia">Tritanopia (Blue-Blind)</button>
+                <button class="control-btn" data-type="achromatopsia">Achromatopsia (Monochromacy)</button>
+            </div>
+            
+            <div class="image-comparison">
+                <div class="image-container">
+                    <div class="image-title">Original Image</div>
+                    <div class="image-box">
+                        <img id="originalImage" src="" alt="Original image">
+                    </div>
+                </div>
+                
+                <div class="image-container">
+                    <div class="image-title" id="simulatedTitle">Simulated View</div>
+                    <div class="image-box">
+                        <canvas id="simulatedImage"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3 class="info-title" id="infoTitle">Normal Color Vision</h3>
+                <div class="info-content" id="infoContent">
+                    <p>Normal color vision (trichromacy) allows perception of all three primary colors: red, green, and blue. Approximately 92% of people have normal color vision.</p>
+                    
+                    <div class="color-grid">
+                        <div class="color-item">
+                            <div class="color-box" style="background-color: #ff0000;"></div>
+                            <div class="color-label">Red</div>
+                        </div>
+                        <div class="color-item">
+                            <div class="color-box" style="background-color: #00ff00;"></div>
+                            <div class="color-label">Green</div>
+                        </div>
+                        <div class="color-item">
+                            <div class="color-box" style="background-color: #0000ff;"></div>
+                            <div class="color-label">Blue</div>
+                        </div>
+                        <div class="color-item">
+                            <div class="color-box" style="background-color: #ffff00;"></div>
+                            <div class="color-label">Yellow</div>
+                        </div>
+                        <div class="color-item">
+                            <div class="color-box" style="background-color: #ff00ff;"></div>
+                            <div class="color-label">Magenta</div>
+                        </div>
+                        <div class="color-item">
+                            <div class="color-box" style="background-color: #00ffff;"></div>
+                            <div class="color-label">Cyan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadArea = document.getElementById('uploadArea');
+            const simulateBtn = document.getElementById('simulateBtn');
+            const simulationSection = document.getElementById('simulationSection');
+            const originalImage = document.getElementById('originalImage');
+            const simulatedImage = document.getElementById('simulatedImage');
+            const simulatedTitle = document.getElementById('simulatedTitle');
+            const infoTitle = document.getElementById('infoTitle');
+            const infoContent = document.getElementById('infoContent');
+            const loading = document.getElementById('loading');
+            const controlBtns = document.querySelectorAll('.control-btn');
+            
+            let currentImage = null;
+            let canvasContext = simulatedImage.getContext('2d');
+            
+            // Upload area click event
+            uploadArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            // Drag and drop functionality
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'rgba(255, 255, 255, 0.7)';
+                uploadArea.style.background = 'rgba(255, 255, 255, 0.1)';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                uploadArea.style.background = 'transparent';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+                uploadArea.style.background = 'transparent';
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // File input change event
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+            
+            // Handle file selection
+            function handleFileSelect(file) {
+                if (!file.type.match('image.*')) {
+                    alert('Please select an image file.');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    originalImage.src = e.target.result;
+                    currentImage = new Image();
+                    currentImage.onload = function() {
+                        simulateBtn.disabled = false;
+                        setupCanvas();
+                        applyFilter('normal');
+                    };
+                    currentImage.src = e.target.result;
+                };
+                
+                reader.readAsDataURL(file);
+                simulateBtn.textContent = 'Simulate Color Blindness';
+            }
+            
+            // Setup canvas dimensions
+            function setupCanvas() {
+                simulatedImage.width = currentImage.width;
+                simulatedImage.height = currentImage.height;
+                canvasContext.drawImage(currentImage, 0, 0);
+            }
+            
+            // Simulate button click
+            simulateBtn.addEventListener('click', () => {
+                loading.style.display = 'block';
+                simulationSection.style.display = 'block';
+                
+                // Scroll to results
+                setTimeout(() => {
+                    simulationSection.scrollIntoView({ behavior: 'smooth' });
+                    loading.style.display = 'none';
+                }, 500);
+            });
+            
+            // Control buttons event
+            controlBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    controlBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const type = btn.getAttribute('data-type');
+                    applyFilter(type);
+                    updateInfo(type);
+                });
+            });
+            
+            // Apply color blindness filter
+            function applyFilter(type) {
+                if (!currentImage) return;
+                
+                // Set canvas size to match image
+                simulatedImage.width = currentImage.width;
+                simulatedImage.height = currentImage.height;
+                
+                // Draw original image
+                canvasContext.drawImage(currentImage, 0, 0);
+                
+                if (type === 'normal') {
+                    simulatedTitle.textContent = 'Normal Vision';
+                    return;
+                }
+                
+                // Get image data
+                const imageData = canvasContext.getImageData(0, 0, simulatedImage.width, simulatedImage.height);
+                const data = imageData.data;
+                
+                // Apply filter based on type
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+                    
+                    let newR, newG, newB;
+                    
+                    switch(type) {
+                        case 'protanopia':
+                            // Red-blind
+                            newR = r * 0.567 + g * 0.433 + b * 0;
+                            newG = r * 0.558 + g * 0.442 + b * 0;
+                            newB = r * 0 + g * 0.242 + b * 0.758;
+                            break;
+                        case 'deuteranopia':
+                            // Green-blind
+                            newR = r * 0.625 + g * 0.375 + b * 0;
+                            newG = r * 0.7 + g * 0.3 + b * 0;
+                            newB = r * 0 + g * 0.3 + b * 0.7;
+                            break;
+                        case 'tritanopia':
+                            // Blue-blind
+                            newR = r * 0.95 + g * 0.05 + b * 0;
+                            newG = r * 0 + g * 0.433 + b * 0.567;
+                            newB = r * 0 + g * 0.475 + b * 0.525;
+                            break;
+                        case 'achromatopsia':
+                            // Monochromacy (grayscale)
+                            const gray = r * 0.299 + g * 0.587 + b * 0.114;
+                            newR = newG = newB = gray;
+                            break;
+                        default:
+                            newR = r;
+                            newG = g;
+                            newB = b;
+                    }
+                    
+                    data[i] = newR;
+                    data[i + 1] = newG;
+                    data[i + 2] = newB;
+                }
+                
+                // Put modified image data back to canvas
+                canvasContext.putImageData(imageData, 0, 0);
+                
+                // Update title
+                simulatedTitle.textContent = btn.textContent;
+            }
+            
+            // Update information section
+            function updateInfo(type) {
+                switch(type) {
+                    case 'normal':
+                        infoTitle.textContent = 'Normal Color Vision';
+                        infoContent.innerHTML = `
+                            <p>Normal color vision (trichromacy) allows perception of all three primary colors: red, green, and blue. Approximately 92% of people have normal color vision.</p>
+                            <div class="color-grid">
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #ff0000;"></div>
+                                    <div class="color-label">Red</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #00ff00;"></div>
+                                    <div class="color-label">Green</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #0000ff;"></div>
+                                    <div class="color-label">Blue</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #ffff00;"></div>
+                                    <div class="color-label">Yellow</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #ff00ff;"></div>
+                                    <div class="color-label">Magenta</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #00ffff;"></div>
+                                    <div class="color-label">Cyan</div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'protanopia':
+                        infoTitle.textContent = 'Protanopia (Red-Blind)';
+                        infoContent.innerHTML = `
+                            <p>Protanopia is a type of red-green color blindness where the red cones in the eye are missing. People with protanopia have difficulty distinguishing between red and green colors.</p>
+                            <p>Approximately 1% of males and 0.01% of females have protanopia.</p>
+                            <div class="color-grid">
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #5e5e5e;"></div>
+                                    <div class="color-label">Red appears</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #00ff00;"></div>
+                                    <div class="color-label">Green</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #0000ff;"></div>
+                                    <div class="color-label">Blue</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #8b8b00;"></div>
+                                    <div class="color-label">Yellow appears</div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'deuteranopia':
+                        infoTitle.textContent = 'Deuteranopia (Green-Blind)';
+                        infoContent.innerHTML = `
+                            <p>Deuteranopia is a type of red-green color blindness where the green cones in the eye are missing. This is the most common form of color blindness.</p>
+                            <p>Approximately 1% of males and 0.01% of females have deuteranopia.</p>
+                            <div class="color-grid">
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #ff0000;"></div>
+                                    <div class="color-label">Red</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #5e5e5e;"></div>
+                                    <div class="color-label">Green appears</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #0000ff;"></div>
+                                    <div class="color-label">Blue</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #8b8b00;"></div>
+                                    <div class="color-label">Yellow appears</div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'tritanopia':
+                        infoTitle.textContent = 'Tritanopia (Blue-Blind)';
+                        infoContent.innerHTML = `
+                            <p>Tritanopia is a rare type of color blindness where the blue cones in the eye are missing. People with tritanopia have difficulty distinguishing between blue and yellow colors.</p>
+                            <p>Approximately 0.01% of the population has tritanopia, affecting males and females equally.</p>
+                            <div class="color-grid">
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #ff0000;"></div>
+                                    <div class="color-label">Red</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #00ff00;"></div>
+                                    <div class="color-label">Green</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #5e5e5e;"></div>
+                                    <div class="color-label">Blue appears</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #ff0000;"></div>
+                                    <div class="color-label">Yellow appears red</div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                    case 'achromatopsia':
+                        infoTitle.textContent = 'Achromatopsia (Monochromacy)';
+                        infoContent.innerHTML = `
+                            <p>Achromatopsia is a rare condition where a person cannot perceive any colors at all. Everything appears in shades of gray. This is often accompanied by sensitivity to light and poor vision.</p>
+                            <p>Approximately 1 in 30,000 people have achromatopsia.</p>
+                            <div class="color-grid">
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #4a4a4a;"></div>
+                                    <div class="color-label">Red appears</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #8c8c8c;"></div>
+                                    <div class="color-label">Green appears</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #1f1f1f;"></div>
+                                    <div class="color-label">Blue appears</div>
+                                </div>
+                                <div class="color-item">
+                                    <div class="color-box" style="background-color: #969696;"></div>
+                                    <div class="color-label">Yellow appears</div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
